@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Croc'Cash">
+  <meta name="theme-color" content="#00c97a">
+  <title>Croc'Cash</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.14.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="page-login" class="page active">
+  <div class="login-box">
+    <div class="login-logo">
+      <span class="paw">🐾</span>
+      <h1>Croc'<span>Cash</span></h1>
+      <p>Logiciel de caisse</p>
+    </div>
+    <div class="shop-choice">
+      <button class="shop-btn active" id="shop-tarbes" onclick="selectShop('Tarbes')">
+        <span class="shop-icon">🐕</span>
+        <strong>Tarbes</strong>
+        <span class="shop-sub">Animaux</span>
+      </button>
+      <button class="shop-btn" id="shop-sauvagnon" onclick="selectShop('Sauvagnon')">
+        <span class="shop-icon">🏪</span>
+        <strong>Sauvagnon</strong>
+        <span class="shop-sub">Complet</span>
+      </button>
+    </div>
+    <div class="login-card">
+      <label>Code caissier</label>
+      <input id="lc" type="text" placeholder="001" maxlength="10" autocomplete="off" inputmode="numeric">
+      <label>Mot de passe</label>
+      <input id="lp" type="password" placeholder="••••••">
+      <button class="btn-login" onclick="doLogin()">Ouvrir la caisse</button>
+      <div id="lerr" class="login-error"></div>
+    </div>
+    <div class="login-hint">Demo : <strong>001</strong> / <strong>admin123</strong></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="page-app" class="page">
+  <div class="topbar">
+    <div class="topbar-logo">Croc'<span>Cash</span></div>
+    <div class="topbar-shop" id="top-shop">Tarbes</div>
+    <div class="topbar-right">
+      <div class="topbar-user"><i class="ti ti-user-circle"></i><span id="top-user">—</span></div>
+      <button class="btn-logout" onclick="doLogout()"><i class="ti ti-logout"></i></button>
+    </div>
+  </div>
+  <div class="app-content">
+
+    <!-- CAISSE -->
+    <div id="tab-caisse" class="tab-content active">
+      <div class="caisse-wrap">
+        <div class="caisse-search">
+          <div class="search-input-wrap">
+            <i class="ti ti-search"></i>
+            <input id="search-inp" type="text" placeholder="Rechercher…" oninput="onSearch(this.value)" autocomplete="off">
+            <button class="search-clear" id="search-clr" onclick="clearSearch()"><i class="ti ti-x"></i></button>
+          </div>
+        </div>
+        <div class="cats-scroll" id="cats-scroll"></div>
+        <div class="prod-scroll" id="prod-scroll"></div>
+      </div>
+      <!-- FAB Panier -->
+      <button class="fab-panier" onclick="openPanier()">
+        <i class="ti ti-shopping-cart"></i>
+        <span class="fab-badge" id="fab-badge"></span>
+      </button>
+    </div>
+
+    <!-- STOCK -->
+    <div id="tab-stock" class="tab-content">
+      <div class="inner-page">
+        <div class="inner-title"><i class="ti ti-package" style="color:var(--green)"></i>Stock</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <div style="flex:1;position:relative">
+            <i class="ti ti-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:15px;pointer-events:none"></i>
+            <input type="text" placeholder="Rechercher…" oninput="filterStock(this.value)"
+              style="width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rsm);padding:9px 10px 9px 34px;color:var(--t1);font-size:13px;outline:none;font-family:inherit">
+          </div>
+          <button class="btn-icon" onclick="loadStock()" style="width:40px;height:40px"><i class="ti ti-refresh"></i></button>
+        </div>
+        <div class="table-wrap">
+          <div class="st-head" style="grid-template-columns:1fr 80px 70px 36px"><span>Produit</span><span>Catégorie</span><span>Stock</span><span></span></div>
+          <div id="stock-tbody"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORIQUE -->
+    <div id="tab-histo" class="tab-content">
+      <div class="inner-page">
+        <div class="inner-title"><i class="ti ti-receipt" style="color:var(--green)"></i>Historique</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center">
+          <input type="date" id="histo-date" onchange="loadHisto(this.value)"
+            style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rsm);padding:8px 10px;color:var(--t1);font-size:13px;outline:none;font-family:inherit;flex:1">
+          <button class="btn-icon" onclick="loadHisto()" style="width:40px;height:40px"><i class="ti ti-refresh"></i></button>
+        </div>
+        <div id="histo-list"></div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div id="tab-stats" class="tab-content">
+      <div class="inner-page">
+        <div class="inner-title"><i class="ti ti-chart-bar" style="color:var(--green)"></i>Statistiques</div>
+        <div class="section-lbl">Aujourd'hui</div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label"><i class="ti ti-currency-euro"></i>Chiffre d'affaires</div><div class="kpi-val" id="s-ca-day">—</div></div>
+          <div class="kpi-card"><div class="kpi-label"><i class="ti ti-receipt"></i>Ventes</div><div class="kpi-val" id="s-nb-day">—</div></div>
+        </div>
+        <div class="section-lbl">Ce mois</div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label"><i class="ti ti-trending-up"></i>CA mensuel</div><div class="kpi-val" id="s-ca-month">—</div></div>
+          <div class="kpi-card"><div class="kpi-label"><i class="ti ti-shopping-bag"></i>Panier moyen</div><div class="kpi-val" id="s-pm">—</div></div>
+        </div>
+        <div class="section-lbl">7 derniers jours</div>
+        <div style="background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);padding:14px">
+          <div class="bar-chart" id="bar-chart"></div>
+        </div>
+        <div class="section-lbl">Alertes stock</div>
+        <div id="alertes-list"></div>
+      </div>
+    </div>
+
+    <!-- CLÔTURE -->
+    <div id="tab-cloture" class="tab-content">
+      <div class="inner-page">
+        <div class="inner-title"><i class="ti ti-lock" style="color:var(--orange)"></i>Clôture</div>
+        <div class="cloture-card" id="cloture-content"><div style="color:var(--t3);font-size:12px">Chargement…</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- NAV BAS -->
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-tab="caisse" onclick="showTab('caisse')"><i class="ti ti-shopping-cart"></i>Caisse</button>
+    <button class="bnav-btn" data-tab="stock" onclick="showTab('stock')"><i class="ti ti-package"></i>Stock</button>
+    <button class="bnav-btn" data-tab="histo" onclick="showTab('histo')"><i class="ti ti-receipt"></i>Historique</button>
+    <button class="bnav-btn bnav-alert" data-tab="stats" onclick="showTab('stats')">
+      <i class="ti ti-chart-bar"></i>Stats
+      <span class="bnav-badge" id="bnav-badge"></span>
+    </button>
+    <button class="bnav-btn" data-tab="cloture" onclick="showTab('cloture')"><i class="ti ti-lock"></i>Clôture</button>
+  </nav>
+</div>
+
+<!-- PANIER SHEET -->
+<div class="panier-overlay" id="panier-overlay" onclick="closePanier()"></div>
+<div class="panier-sheet" id="panier-sheet">
+  <div class="panier-handle"></div>
+  <div class="panier-header">
+    <div class="panier-title"><i class="ti ti-shopping-cart" style="color:var(--green)"></i>Panier<span class="panier-badge" id="p-badge">0</span></div>
+    <span class="panier-total-mini" id="p-total-mini"></span>
+    <button class="btn-vider" onclick="clearCart()">Vider</button>
+  </div>
+  <div class="panier-items" id="panier-items"></div>
+  <div class="panier-footer">
+    <div class="disc-row">
+      <button class="disc-btn" data-d="5" onclick="setDisc(5)">−5%</button>
+      <button class="disc-btn" data-d="10" onclick="setDisc(10)">−10%</button>
+      <button class="disc-btn" data-d="15" onclick="setDisc(15)">−15%</button>
+      <button class="disc-btn" data-d="20" onclick="setDisc(20)">−20%</button>
+    </div>
+    <div class="totals-mini" id="totals-mini"></div>
+    <div class="pay-modes">
+      <button class="pay-mode on" data-mode="cash" onclick="setPayMode('cash')"><i class="ti ti-cash"></i>Espèces</button>
+      <button class="pay-mode" data-mode="card" onclick="setPayMode('card')"><i class="ti ti-credit-card"></i>Carte</button>
+      <button class="pay-mode" data-mode="mixed" onclick="setPayMode('mixed')"><i class="ti ti-circle-half-2"></i>Mixte</button>
+    </div>
+    <button class="btn-valider" id="btn-valider" onclick="openPayModal()" disabled><i class="ti ti-check"></i>Valider la vente</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-wrap" style="display:none;position:fixed;inset:0;z-index:300"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
